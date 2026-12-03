@@ -109,6 +109,14 @@
         <span class="live-label"><span></span> Dados em tempo real</span>
       </div>
 
+      <app-tcc-form
+        *ngIf="activeSection === 'tccs' && showTccForm"
+        [alunos]="data.alunos"
+        [professores]="data.professores"
+        (cancelled)="showTccForm = false"
+        (saved)="onTccSaved()"
+      />
+
       <section class="catalog-card" aria-label="Lista de registros">
         <div class="catalog-toolbar">
           <div class="catalog-title">
@@ -116,6 +124,15 @@
             <span class="result-pill">{{ resultCount }} {{ resultCount === 1 ? 'resultado' : 'resultados' }}</span>
           </div>
           <div class="toolbar-controls">
+            <button
+              *ngIf="activeSection === 'tccs' && !showTccForm"
+              type="button"
+              class="create-button"
+              (click)="showTccForm = true"
+            >
+              <span aria-hidden="true">+</span>
+              Novo TCC
+            </button>
             <label class="search-field">
               <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
               <input

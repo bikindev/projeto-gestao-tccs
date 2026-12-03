@@ -1,0 +1,150 @@
+<section class="tcc-form-card" aria-labelledby="tcc-form-title">
+  <div class="form-heading">
+    <div>
+      <div class="eyebrow"><span class="eyebrow-line"></span> NOVO REGISTRO</div>
+      <h2 id="tcc-form-title">Cadastrar TCC</h2>
+      <p>Preencha os dados do trabalho. O novo registro começará com status “Em elaboração”.</p>
+    </div>
+    <button class="close-button" type="button" aria-label="Fechar formulário" (click)="cancelled.emit()">×</button>
+  </div>
+
+  <form #tccForm="ngForm" (ngSubmit)="submit(tccForm)" novalidate>
+    <fieldset [disabled]="saving">
+      <legend>Dados do trabalho</legend>
+      <div class="form-grid">
+        <label class="form-field full-width">
+          <span>Título <i>*</i></span>
+          <input
+            type="text"
+            name="titulo"
+            [(ngModel)]="titulo"
+            maxlength="255"
+            required
+            autocomplete="off"
+          />
+        </label>
+
+        <label class="form-field full-width">
+          <span>Resumo <i>*</i></span>
+          <textarea name="resumo" [(ngModel)]="resumo" rows="4" required></textarea>
+        </label>
+
+        <label class="form-field">
+          <span>Palavras-chave <i>*</i></span>
+          <input
+            type="text"
+            name="palavras_chave"
+            [(ngModel)]="palavrasChave"
+            maxlength="255"
+            placeholder="Separe as palavras por ponto e vírgula"
+            required
+          />
+        </label>
+
+        <label class="form-field">
+          <span>Tipo de trabalho <i>*</i></span>
+          <select name="tipo" [(ngModel)]="tipo" required>
+            <option value="" disabled>Selecione o tipo</option>
+            <option *ngFor="let item of tipos" [value]="item.value">{{ item.label }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Idioma <i>*</i></span>
+          <select name="idioma" [(ngModel)]="idioma" required>
+            <option value="" disabled>Selecione o idioma</option>
+            <option *ngFor="let item of idiomas" [value]="item.value">{{ item.label }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Semestre da defesa</span>
+          <select name="semestre" [(ngModel)]="semestreLetivoDefesa">
+            <option value="">Não informado</option>
+            <option *ngFor="let semestre of semestres" [value]="semestre">{{ semestre }}</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset [disabled]="saving">
+      <legend>Autoria e orientação</legend>
+      <div class="form-grid">
+        <label class="form-field">
+          <span>Aluno(a) <i>*</i></span>
+          <select name="aluno" [(ngModel)]="aluno" required>
+            <option [ngValue]="null" disabled>Selecione o aluno</option>
+            <option *ngFor="let item of alunos" [ngValue]="item.id">{{ item.nome }} — {{ item.matricula }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Orientador(a) <i>*</i></span>
+          <select name="orientador" [(ngModel)]="orientador" required>
+            <option [ngValue]="null" disabled>Selecione o orientador</option>
+            <option *ngFor="let item of professores" [ngValue]="item.id">{{ item.nome }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Coorientador(a)</span>
+          <select name="coorientador" [(ngModel)]="coorientador">
+            <option [ngValue]="null">Sem coorientador</option>
+            <option *ngFor="let item of professores" [ngValue]="item.id">{{ item.nome }}</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset [disabled]="saving">
+      <legend>Banca examinadora</legend>
+      <div class="form-grid">
+        <label class="form-field">
+          <span>Presidente <i>*</i></span>
+          <select name="presidente" [(ngModel)]="presidente" required>
+            <option [ngValue]="null" disabled>Selecione o(a) presidente</option>
+            <option *ngFor="let item of professores" [ngValue]="item.id">{{ item.nome }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Primeiro membro <i>*</i></span>
+          <select name="primeiroMembro" [(ngModel)]="primeiroMembro" required>
+            <option [ngValue]="null" disabled>Selecione o primeiro membro</option>
+            <option *ngFor="let item of professores" [ngValue]="item.id">{{ item.nome }}</option>
+          </select>
+        </label>
+
+        <label class="form-field">
+          <span>Segundo membro <i>*</i></span>
+          <select name="segundoMembro" [(ngModel)]="segundoMembro" required>
+            <option [ngValue]="null" disabled>Selecione o segundo membro</option>
+            <option *ngFor="let item of professores" [ngValue]="item.id">{{ item.nome }}</option>
+          </select>
+        </label>
+      </div>
+    </fieldset>
+
+    <fieldset [disabled]="saving">
+      <legend>Arquivo do trabalho</legend>
+      <label class="file-field">
+        <input type="file" accept=".pdf,application/pdf" (change)="onFileSelected($event)" />
+        <span>{{ arquivo?.name || 'Escolher arquivo PDF' }}</span>
+        <small>O arquivo PDF é opcional neste cadastro.</small>
+      </label>
+      <p class="field-error" *ngIf="fileError" role="alert">{{ fileError }}</p>
+    </fieldset>
+
+    <p class="form-error" *ngIf="errorMessage" role="alert">{{ errorMessage }}</p>
+
+    <div class="form-actions">
+      <span class="required-note"><i>*</i> Campos obrigatórios</span>
+      <div>
+        <button class="secondary-button" type="button" (click)="cancelled.emit()" [disabled]="saving">Cancelar</button>
+        <button class="submit-button" type="submit" [disabled]="saving || !!fileError">
+          {{ saving ? 'Salvando...' : 'Cadastrar TCC' }}
+        </button>
+      </div>
+    </div>
+  </form>
+</section>

@@ -485,6 +485,34 @@ h1 {
   gap: 9px;
 }
 
+.create-button {
+  min-height: 36px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 0 12px;
+  border: 1px solid #285447;
+  border-radius: 6px;
+  color: #fff;
+  background: #285447;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.create-button:hover {
+  background: #1d4638;
+}
+
+.create-button span {
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+}
+
 .search-field {
   width: 316px;
   height: 36px;

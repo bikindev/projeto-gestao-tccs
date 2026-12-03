@@ -1,0 +1,263 @@
+:host {
+  display: block;
+  margin-bottom: 20px;
+}
+
+.tcc-form-card {
+  padding: 23px;
+  border: 1px solid #e6e9e3;
+  border-radius: 8px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(31, 57, 43, .025);
+}
+
+.form-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 20px;
+  margin-bottom: 18px;
+}
+
+.eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 8px;
+  color: #627568;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: .13em;
+}
+
+.eyebrow-line {
+  width: 17px;
+  height: 1px;
+  background: #c49c50;
+}
+
+h2 {
+  margin: 0 0 6px;
+  color: #203d31;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 23px;
+  font-weight: 500;
+}
+
+.form-heading p {
+  margin: 0;
+  color: #7e8880;
+  font-size: 11px;
+}
+
+.close-button {
+  width: 30px;
+  height: 30px;
+  border: 1px solid #e4e9e3;
+  border-radius: 6px;
+  color: #64736a;
+  background: #fff;
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 15px 0 17px;
+  border: 0;
+  border-top: 1px solid #edf0ec;
+}
+
+legend {
+  padding: 0 8px 0 0;
+  color: #40564a;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px 15px;
+}
+
+.form-field {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: #59695e;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.form-field i,
+.required-note i {
+  color: #ae675c;
+  font-style: normal;
+}
+
+.form-field input,
+.form-field select,
+.form-field textarea {
+  width: 100%;
+  min-height: 36px;
+  box-sizing: border-box;
+  padding: 8px 10px;
+  border: 1px solid #e1e7e0;
+  border-radius: 5px;
+  outline: 0;
+  color: #35473b;
+  background: #fff;
+  font: inherit;
+  font-size: 11px;
+}
+
+.form-field textarea {
+  min-height: 85px;
+  resize: vertical;
+}
+
+.form-field input:focus,
+.form-field select:focus,
+.form-field textarea:focus {
+  border-color: #9eb7a2;
+  box-shadow: 0 0 0 3px rgba(93, 132, 103, .1);
+}
+
+.form-field input::placeholder {
+  color: #a0a8a0;
+  font-weight: 400;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+.file-field {
+  min-height: 62px;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px 12px;
+  padding: 11px 13px;
+  border: 1px dashed #cbd8cc;
+  border-radius: 6px;
+  color: #49765a;
+  background: #fafcf9;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.file-field input {
+  max-width: 100%;
+  color: #64736a;
+  font: inherit;
+  font-size: 10px;
+}
+
+.file-field small {
+  width: 100%;
+  color: #8b958d;
+  font-size: 9px;
+  font-weight: 400;
+}
+
+.field-error,
+.form-error {
+  margin: 8px 0 0;
+  color: #a34840;
+  font-size: 10px;
+}
+
+.form-error {
+  padding: 10px 12px;
+  border: 1px solid #f0d7d3;
+  border-radius: 5px;
+  background: #fcf4f2;
+}
+
+.form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+  padding-top: 15px;
+  border-top: 1px solid #edf0ec;
+}
+
+.required-note {
+  color: #8b958d;
+  font-size: 9px;
+}
+
+.form-actions > div {
+  display: flex;
+  gap: 8px;
+}
+
+.secondary-button,
+.submit-button {
+  min-height: 35px;
+  padding: 0 13px;
+  border: 1px solid #dfe7df;
+  border-radius: 5px;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.secondary-button {
+  color: #56665b;
+  background: #fff;
+}
+
+.submit-button {
+  border-color: #285447;
+  color: #fff;
+  background: #285447;
+}
+
+.secondary-button:hover:not(:disabled) {
+  background: #f5f8f4;
+}
+
+.submit-button:hover:not(:disabled) {
+  background: #1d4638;
+}
+
+.secondary-button:disabled,
+.submit-button:disabled {
+  opacity: .6;
+  cursor: wait;
+}
+
+@media (max-width: 620px) {
+  .tcc-form-card {
+    padding: 17px 13px;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .form-actions {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .form-actions > div {
+    width: 100%;
+  }
+
+  .form-actions button {
+    flex: 1;
+  }
+}

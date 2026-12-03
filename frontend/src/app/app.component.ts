@@ -2,6 +2,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit, inject } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CatalogService } from './catalog.service';
+import { TccFormComponent } from './tcc-form.component';
 import {
   Aluno,
   Curso,
@@ -17,7 +18,7 @@ import { environment } from '../environments/environment';
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, TccFormComponent],
   templateUrl: './app.component.html',
   styleUrl: './app.component.css',
 })
@@ -47,6 +48,7 @@ export class AppComponent implements OnInit {
   statusFilter = 'all';
   loading = true;
   errorMessage = '';
+  showTccForm = false;
   data: WorkspaceData = {
     alunos: [],
     professores: [],
@@ -80,6 +82,13 @@ export class AppComponent implements OnInit {
     this.activeSection = section;
     this.searchTerm = '';
     this.statusFilter = 'all';
+    this.showTccForm = false;
+  }
+
+  onTccSaved(): void {
+    this.showTccForm = false;
+    this.activeSection = 'tccs';
+    this.reload();
   }
 
   get sectionLabel(): string {
