@@ -302,12 +302,66 @@
               />
               <button *ngIf="searchTerm" type="button" class="clear-search" aria-label="Limpar busca" (click)="searchTerm = ''">×</button>
             </label>
-            <label class="status-filter" *ngIf="activeSection === 'tccs'">
-              <span class="sr-only">Filtrar por status</span>
-              <select [(ngModel)]="statusFilter" aria-label="Filtrar por status">
+            <button
+              *ngIf="activeSection === 'tccs'"
+              type="button"
+              class="export-button"
+              [disabled]="loading || !!errorMessage || filteredTccs.length === 0"
+              (click)="exportFilteredTccs()"
+            >
+              Exportar resultados CSV
+            </button>
+          </div>
+          <div class="tcc-filter-bar" *ngIf="activeSection === 'tccs'" aria-label="Filtros de TCCs">
+            <label class="filter-field">
+              <span>Status</span>
+              <select [(ngModel)]="statusFilter" aria-label="Filtrar TCCs por status">
                 <option *ngFor="let status of statuses" [value]="status.value">{{ status.label }}</option>
               </select>
             </label>
+            <label class="filter-field">
+              <span>Curso</span>
+              <select [(ngModel)]="tccCourseFilter" aria-label="Filtrar TCCs por curso">
+                <option value="all">Todos os cursos</option>
+                <option *ngFor="let course of tccCourseOptions" [value]="course.id">{{ course.nome }}</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Aluno(a)</span>
+              <select [(ngModel)]="tccStudentFilter" aria-label="Filtrar TCCs por aluno">
+                <option value="all">Todos os alunos</option>
+                <option *ngFor="let student of tccStudentOptions" [value]="student.id">{{ student.nome }}</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Orientador(a)</span>
+              <select [(ngModel)]="tccAdvisorFilter" aria-label="Filtrar TCCs por orientador">
+                <option value="all">Todos os orientadores</option>
+                <option *ngFor="let advisor of tccAdvisorOptions" [value]="advisor.id">{{ advisor.nome }}</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Tipo</span>
+              <select [(ngModel)]="tccTypeFilter" aria-label="Filtrar TCCs por tipo">
+                <option value="all">Todos os tipos</option>
+                <option *ngFor="let type of tccTypeOptions" [value]="type.value">{{ type.label }}</option>
+              </select>
+            </label>
+            <label class="filter-field">
+              <span>Semestre</span>
+              <select [(ngModel)]="tccSemesterFilter" aria-label="Filtrar TCCs por semestre">
+                <option value="all">Todos os semestres</option>
+                <option *ngFor="let semester of tccSemesterOptions" [value]="semester">{{ semester }}</option>
+              </select>
+            </label>
+            <button
+              *ngIf="hasActiveTccFilters || searchTerm"
+              type="button"
+              class="clear-filters-button"
+              (click)="clearSearchAndTccFilters()"
+            >
+              Limpar filtros
+            </button>
           </div>
         </div>
 
@@ -326,23 +380,25 @@
         <ng-container *ngIf="!loading && !errorMessage">
           <div class="table-wrap" *ngIf="resultCount > 0">
             <table *ngIf="activeSection === 'alunos'">
-              <thead><tr><th>ALUNO</th><th>MATRÍCULA</th><th>CURSO</th></tr></thead>
+              <thead><tr><th>ALUNO</th><th>MATRÍCULA</th><th>CURSO</th><th>TCCS</th></tr></thead>
               <tbody>
                 <tr *ngFor="let aluno of filteredAlunos">
                   <td><div class="primary-cell"><span class="avatar avatar-green">{{ aluno.nome.charAt(0) }}</span><span class="cell-text"><strong>{{ aluno.nome }}</strong><small>Estudante</small></span></div></td>
                   <td><span class="mono-text">{{ aluno.matricula }}</span></td>
                   <td><span class="related-cell">{{ cursoNome(aluno.curso) }}</span></td>
+                  <td><button type="button" class="related-action" [disabled]="studentTccCount(aluno.id) === 0" (click)="navigateToStudentTccs(aluno.id)">Ver {{ studentTccCount(aluno.id) }} trabalhos</button></td>
                 </tr>
               </tbody>
             </table>
 
             <table *ngIf="activeSection === 'professores'">
-              <thead><tr><th>PROFESSOR(A)</th><th>DEPARTAMENTO</th><th>UNIDADE ACADÊMICA</th></tr></thead>
+              <thead><tr><th>PROFESSOR(A)</th><th>DEPARTAMENTO</th><th>UNIDADE ACADÊMICA</th><th>ORIENTAÇÕES</th></tr></thead>
               <tbody>
                 <tr *ngFor="let professor of filteredProfessores">
                   <td><div class="primary-cell"><span class="avatar avatar-lilac">{{ professor.nome.charAt(0) }}</span><span class="cell-text"><strong>{{ professor.nome }}</strong><small>Docente</small></span></div></td>
                   <td><span class="related-cell">{{ departamentoNome(professor.departamento) }}</span><small class="cell-subline">{{ departamentoSigla(professor.departamento) }}</small></td>
                   <td>{{ unidadeNomeForProfessor(professor) }}</td>
+                  <td><button type="button" class="related-action" [disabled]="advisorTccCount(professor.id) === 0" (click)="navigateToAdvisorTccs(professor.id)">Ver {{ advisorTccCount(professor.id) }} trabalhos</button></td>
                 </tr>
               </tbody>
             </table>
@@ -385,8 +441,8 @@
               <tbody>
                 <tr *ngFor="let tcc of filteredTccs">
                   <td><div class="tcc-title"><strong>{{ tcc.titulo }}</strong><span>{{ tcc.tipo_display || tcc.tipo }}<span *ngIf="tcc.idioma_display"> · {{ tcc.idioma_display }}</span></span></div></td>
-                  <td>{{ alunoNome(tcc.aluno) }}</td>
-                  <td>{{ professorNome(tcc.orientador) }}</td>
+                  <td><button type="button" class="related-link" (click)="navigateToStudentTccs(tcc.aluno)">{{ alunoNome(tcc.aluno) }}</button></td>
+                  <td><button type="button" class="related-link" (click)="navigateToAdvisorTccs(tcc.orientador)">{{ professorNome(tcc.orientador) }}</button></td>
                   <td><span class="mono-text">{{ tcc.semestre_letivo_defesa || '—' }}</span></td>
                   <td>
                     <div class="status-cell-control">
@@ -429,7 +485,7 @@
             </div>
             <h3>{{ totalRecords === 0 ? 'Nenhum registro cadastrado' : 'Nenhum resultado encontrado' }}</h3>
             <p>{{ totalRecords === 0 ? 'Ainda não há informações para exibir nesta categoria.' : 'Tente ajustar os termos da busca ou os filtros selecionados.' }}</p>
-            <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" class="text-button" (click)="searchTerm = ''; statusFilter = 'all'">Limpar busca e filtros</button>
+            <button *ngIf="searchTerm || hasActiveTccFilters" type="button" class="text-button" (click)="clearSearchAndTccFilters()">Limpar busca e filtros</button>
           </div>
         </ng-container>
 

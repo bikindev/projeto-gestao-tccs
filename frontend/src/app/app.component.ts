@@ -71,6 +71,11 @@ export class AppComponent implements OnInit {
   activeSection: SectionKey = 'alunos';
   searchTerm = '';
   statusFilter = 'all';
+  tccCourseFilter = 'all';
+  tccStudentFilter = 'all';
+  tccAdvisorFilter = 'all';
+  tccTypeFilter = 'all';
+  tccSemesterFilter = 'all';
   loading = true;
   errorMessage = '';
   statisticsLoading = true;
@@ -80,6 +85,8 @@ export class AppComponent implements OnInit {
   readonly statusSelections: Record<number, string | undefined> = {};
   readonly statusUpdateErrors: Record<number, string> = {};
   readonly savingStatusIds = new Set<number>();
+  private studentTccCountsById = new Map<number, number>();
+  private advisorTccCountsById = new Map<number, number>();
   data: WorkspaceData = {
     alunos: [],
     professores: [],
@@ -99,6 +106,7 @@ export class AppComponent implements OnInit {
     this.catalog.loadWorkspace().subscribe({
       next: (data) => {
         this.data = data;
+        this.rebuildRelatedTccCounts();
         this.loading = false;
       },
       error: () => {
@@ -125,8 +133,43 @@ export class AppComponent implements OnInit {
   selectSection(section: SectionKey): void {
     this.activeSection = section;
     this.searchTerm = '';
-    this.statusFilter = 'all';
+    this.clearTccFilters();
     this.showTccForm = false;
+  }
+
+  navigateToStudentTccs(studentId: number): void {
+    this.selectSection('tccs');
+    this.tccStudentFilter = String(studentId);
+  }
+
+  navigateToAdvisorTccs(advisorId: number): void {
+    this.selectSection('tccs');
+    this.tccAdvisorFilter = String(advisorId);
+  }
+
+  clearTccFilters(): void {
+    this.statusFilter = 'all';
+    this.tccCourseFilter = 'all';
+    this.tccStudentFilter = 'all';
+    this.tccAdvisorFilter = 'all';
+    this.tccTypeFilter = 'all';
+    this.tccSemesterFilter = 'all';
+  }
+
+  clearSearchAndTccFilters(): void {
+    this.searchTerm = '';
+    this.clearTccFilters();
+  }
+
+  get hasActiveTccFilters(): boolean {
+    return (
+      this.statusFilter !== 'all' ||
+      this.tccCourseFilter !== 'all' ||
+      this.tccStudentFilter !== 'all' ||
+      this.tccAdvisorFilter !== 'all' ||
+      this.tccTypeFilter !== 'all' ||
+      this.tccSemesterFilter !== 'all'
+    );
   }
 
   onTccSaved(): void {
@@ -252,18 +295,148 @@ export class AppComponent implements OnInit {
   get filteredTccs(): Tcc[] {
     return this.data.tccs.filter((tcc) => {
       const matchesStatus = this.statusFilter === 'all' || tcc.status === this.statusFilter;
+      const student = this.data.alunos.find((item) => item.id === tcc.aluno);
+      const matchesCourse =
+        this.tccCourseFilter === 'all' ||
+        student?.curso === Number(this.tccCourseFilter);
+      const matchesStudent =
+        this.tccStudentFilter === 'all' ||
+        tcc.aluno === Number(this.tccStudentFilter);
+      const matchesAdvisor =
+        this.tccAdvisorFilter === 'all' ||
+        tcc.orientador === Number(this.tccAdvisorFilter);
+      const matchesType = this.tccTypeFilter === 'all' || tcc.tipo === this.tccTypeFilter;
+      const matchesSemester =
+        this.tccSemesterFilter === 'all' ||
+        tcc.semestre_letivo_defesa === this.tccSemesterFilter;
       return (
         matchesStatus &&
+        matchesCourse &&
+        matchesStudent &&
+        matchesAdvisor &&
+        matchesType &&
+        matchesSemester &&
         this.matches(
           this.searchTerm,
           tcc.titulo,
           tcc.resumo,
           tcc.palavras_chave,
+          tcc.tipo_display || tcc.tipo,
           this.alunoNome(tcc.aluno),
           this.professorNome(tcc.orientador),
+          student ? this.cursoNome(student.curso) : '',
         )
       );
     });
+  }
+
+  get tccCourseOptions(): Curso[] {
+    const courseIds = new Set(
+      this.data.tccs
+        .map((tcc) => this.data.alunos.find((aluno) => aluno.id === tcc.aluno)?.curso)
+        .filter((courseId): courseId is number => courseId !== undefined),
+    );
+    return this.data.cursos
+      .filter((course) => courseIds.has(course.id))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  get tccStudentOptions(): Aluno[] {
+    const studentIds = new Set(this.data.tccs.map((tcc) => tcc.aluno));
+    return this.data.alunos
+      .filter((student) => studentIds.has(student.id))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  get tccAdvisorOptions(): Professor[] {
+    const advisorIds = new Set(this.data.tccs.map((tcc) => tcc.orientador));
+    return this.data.professores
+      .filter((professor) => advisorIds.has(professor.id))
+      .sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+  }
+
+  get tccTypeOptions(): { value: string; label: string }[] {
+    const types = new Map<string, string>();
+    for (const tcc of this.data.tccs) {
+      if (tcc.tipo) {
+        types.set(tcc.tipo, tcc.tipo_display || tcc.tipo);
+      }
+    }
+    return Array.from(types, ([value, label]) => ({ value, label })).sort((a, b) =>
+      a.label.localeCompare(b.label, 'pt-BR'),
+    );
+  }
+
+  get tccSemesterOptions(): string[] {
+    return Array.from(
+      new Set(
+        this.data.tccs
+          .map((tcc) => tcc.semestre_letivo_defesa)
+          .filter((semester): semester is string => !!semester),
+      ),
+    ).sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true }));
+  }
+
+  studentTccCount(studentId: number): number {
+    return this.studentTccCountsById.get(studentId) ?? 0;
+  }
+
+  advisorTccCount(advisorId: number): number {
+    return this.advisorTccCountsById.get(advisorId) ?? 0;
+  }
+
+  exportFilteredTccs(): void {
+    const rows: unknown[][] = [
+      [
+        'Título',
+        'Aluno(a)',
+        'Matrícula',
+        'Curso',
+        'Orientador(a)',
+        'Coorientador(a)',
+        'Tipo',
+        'Idioma',
+        'Semestre da defesa',
+        'Status',
+        'Palavras-chave',
+        'Arquivo',
+      ],
+      ...this.filteredTccs.map((tcc) => {
+        const student = this.data.alunos.find((item) => item.id === tcc.aluno);
+        return [
+          tcc.titulo,
+          this.alunoNome(tcc.aluno),
+          student?.matricula ?? '',
+          student ? this.cursoNome(student.curso) : '',
+          this.professorNome(tcc.orientador),
+          this.professorNome(tcc.coorientador),
+          tcc.tipo_display || tcc.tipo,
+          tcc.idioma_display || tcc.idioma,
+          tcc.semestre_letivo_defesa ?? '',
+          this.statusLabel(tcc),
+          tcc.palavras_chave,
+          tcc.arquivo ? this.fileUrl(tcc.arquivo) : '',
+        ];
+      }),
+    ];
+    const csv = `\uFEFF${rows
+      .map((row) => row.map((value) => this.csvCell(value)).join(';'))
+      .join('\r\n')}`;
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    const downloadUrl = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = downloadUrl;
+    const today = new Date();
+    const localDate = [
+      today.getFullYear(),
+      String(today.getMonth() + 1).padStart(2, '0'),
+      String(today.getDate()).padStart(2, '0'),
+    ].join('-');
+    link.download = `tccs-filtrados-${localDate}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
   }
 
   get resultCount(): number {
@@ -452,6 +625,25 @@ export class AppComponent implements OnInit {
       .replace(/[\u0300-\u036f]/g, '')
       .toLocaleLowerCase('pt-BR')
       .trim();
+  }
+
+  private csvCell(value: unknown): string {
+    return `"${String(value ?? '').replace(/"/g, '""')}"`;
+  }
+
+  private rebuildRelatedTccCounts(): void {
+    this.studentTccCountsById = new Map();
+    this.advisorTccCountsById = new Map();
+    for (const tcc of this.data.tccs) {
+      this.studentTccCountsById.set(
+        tcc.aluno,
+        (this.studentTccCountsById.get(tcc.aluno) ?? 0) + 1,
+      );
+      this.advisorTccCountsById.set(
+        tcc.orientador,
+        (this.advisorTccCountsById.get(tcc.orientador) ?? 0) + 1,
+      );
+    }
   }
 
   private countStatuses(...terms: string[]): number {
