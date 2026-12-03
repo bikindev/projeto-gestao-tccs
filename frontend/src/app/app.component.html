@@ -1,0 +1,250 @@
+<div class="app-shell">
+  <aside class="sidebar">
+    <a class="brand" href="#" aria-label="Acervo Acadêmico, página inicial" (click)="$event.preventDefault(); selectSection('alunos')">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M5 11.5 16 6l11 5.5L16 17 5 11.5Z" />
+          <path d="M9 14v7c4.2 3.2 9.8 3.2 14 0v-7M27 12v8" />
+          <path d="M12 25h8" />
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>Acervo</strong>
+        <small>GESTÃO ACADÊMICA</small>
+      </span>
+    </a>
+
+    <div class="nav-caption">ESPAÇO ACADÊMICO</div>
+    <nav class="main-nav" aria-label="Navegação principal">
+      <button
+        *ngFor="let section of sections"
+        type="button"
+        class="nav-item"
+        [class.active]="activeSection === section.key"
+        [attr.aria-current]="activeSection === section.key ? 'page' : null"
+        (click)="selectSection(section.key)"
+      >
+        <svg *ngIf="section.icon === 'people'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M16 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H6.4A3.4 3.4 0 0 0 3 18.4V20m9-12a3 3 0 1 1-6 0 3 3 0 0 1 6 0Zm4 1a3 3 0 0 1 0 5.8m2 2h.6a3.4 3.4 0 0 1 3.4 3.4V20" />
+        </svg>
+        <svg *ngIf="section.icon === 'person'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M20 20v-1.6a3.4 3.4 0 0 0-3.4-3.4H7.4A3.4 3.4 0 0 0 4 18.4V20m12-12a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" />
+        </svg>
+        <svg *ngIf="section.icon === 'book'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm0 13A2.5 2.5 0 0 1 6.5 16H20M8 7h8m-8 4h6" />
+        </svg>
+        <svg *ngIf="section.icon === 'building'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 21h16M6 21V5l6-3 6 3v16M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-5h4v5" />
+        </svg>
+        <svg *ngIf="section.icon === 'campus'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-6h6v6M9 10h.01M15 10h.01" />
+        </svg>
+        <svg *ngIf="section.icon === 'document'" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6m-12 5h8m-8 4h8" />
+        </svg>
+        <span>{{ section.label }}</span>
+        <span class="nav-count" *ngIf="!loading">{{ data[section.key].length }}</span>
+      </button>
+    </nav>
+
+    <div class="sidebar-bottom">
+      <div class="api-indicator">
+        <span class="api-dot" [class.offline]="errorMessage"></span>
+        <span>
+          <strong>{{ errorMessage ? 'API indisponível' : 'Conectado à API' }}</strong>
+          <small>Django REST Framework</small>
+        </span>
+      </div>
+      <div class="sidebar-footer">Acervo Acadêmico <span>•</span> v1.0</div>
+    </div>
+  </aside>
+
+  <main class="main-content">
+    <header class="topbar">
+      <div class="breadcrumbs"><span>Catálogo</span><span class="crumb-divider">/</span><strong>{{ sectionLabel }}</strong></div>
+      <div class="topbar-actions">
+        <span class="today-label">Portal de trabalhos acadêmicos</span>
+        <button class="refresh-button" type="button" aria-label="Atualizar dados" title="Atualizar dados" (click)="reload()" [disabled]="loading">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M20 7v5h-5M4 17v-5h5m-3.1-3A7 7 0 0 1 18 7l2 5M4 12l2 5a7 7 0 0 0 12.1-2" />
+          </svg>
+          <span>Atualizar</span>
+        </button>
+      </div>
+    </header>
+
+    <section class="page-content">
+      <div class="page-heading">
+        <div>
+          <div class="eyebrow"><span class="eyebrow-line"></span> CATÁLOGO ACADÊMICO</div>
+          <h1>{{ sectionLabel }}</h1>
+          <p>{{ sectionDescription }}</p>
+        </div>
+        <div class="heading-note">
+          <span class="note-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><path d="M12 8v4l2.5 1.5M20 12a8 8 0 1 1-16 0 8 8 0 0 1 16 0Z" /></svg>
+          </span>
+          <span><strong>Informações atualizadas</strong><small>Diretamente do sistema acadêmico</small></span>
+        </div>
+      </div>
+
+      <div class="summary-strip">
+        <div class="summary-icon" aria-hidden="true">
+          <svg *ngIf="activeSection !== 'tccs'" viewBox="0 0 24 24">
+            <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm0 13A2.5 2.5 0 0 1 6.5 16H20" />
+          </svg>
+          <svg *ngIf="activeSection === 'tccs'" viewBox="0 0 24 24">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6m-12 5h8m-8 4h8" />
+          </svg>
+        </div>
+        <div class="summary-copy">
+          <span>Registros no catálogo</span>
+          <strong>{{ totalRecords }}</strong>
+        </div>
+        <span class="summary-divider"></span>
+        <span class="summary-description">
+          {{ activeSection === 'tccs' ? 'Trabalhos de conclusão cadastrados' : 'Registros disponíveis para consulta' }}
+        </span>
+        <span class="summary-spacer"></span>
+        <span class="live-label"><span></span> Dados em tempo real</span>
+      </div>
+
+      <section class="catalog-card" aria-label="Lista de registros">
+        <div class="catalog-toolbar">
+          <div class="catalog-title">
+            <h2>Todos {{ activeSection === 'tccs' ? 'os trabalhos' : 'os registros' }}</h2>
+            <span class="result-pill">{{ resultCount }} {{ resultCount === 1 ? 'resultado' : 'resultados' }}</span>
+          </div>
+          <div class="toolbar-controls">
+            <label class="search-field">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+              <input
+                type="search"
+                [(ngModel)]="searchTerm"
+                [placeholder]="searchPlaceholder"
+                [attr.aria-label]="searchPlaceholder"
+              />
+              <button *ngIf="searchTerm" type="button" class="clear-search" aria-label="Limpar busca" (click)="searchTerm = ''">×</button>
+            </label>
+            <label class="status-filter" *ngIf="activeSection === 'tccs'">
+              <span class="sr-only">Filtrar por status</span>
+              <select [(ngModel)]="statusFilter" aria-label="Filtrar por status">
+                <option *ngFor="let status of statuses" [value]="status.value">{{ status.label }}</option>
+              </select>
+            </label>
+          </div>
+        </div>
+
+        <div class="loading-state" *ngIf="loading">
+          <span class="spinner" aria-hidden="true"></span>
+          <span>Carregando dados do catálogo...</span>
+        </div>
+
+        <div class="error-state" *ngIf="!loading && errorMessage" role="alert">
+          <div class="state-icon error-icon">!</div>
+          <h3>Não foi possível conectar à API</h3>
+          <p>{{ errorMessage }}</p>
+          <button type="button" class="retry-button" (click)="reload()">Tentar novamente</button>
+        </div>
+
+        <ng-container *ngIf="!loading && !errorMessage">
+          <div class="table-wrap" *ngIf="resultCount > 0">
+            <table *ngIf="activeSection === 'alunos'">
+              <thead><tr><th>ALUNO</th><th>MATRÍCULA</th><th>CURSO</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let aluno of filteredAlunos">
+                  <td><div class="primary-cell"><span class="avatar avatar-green">{{ aluno.nome.charAt(0) }}</span><span class="cell-text"><strong>{{ aluno.nome }}</strong><small>Estudante</small></span></div></td>
+                  <td><span class="mono-text">{{ aluno.matricula }}</span></td>
+                  <td><span class="related-cell">{{ cursoNome(aluno.curso) }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table *ngIf="activeSection === 'professores'">
+              <thead><tr><th>PROFESSOR(A)</th><th>DEPARTAMENTO</th><th>UNIDADE ACADÊMICA</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let professor of filteredProfessores">
+                  <td><div class="primary-cell"><span class="avatar avatar-lilac">{{ professor.nome.charAt(0) }}</span><span class="cell-text"><strong>{{ professor.nome }}</strong><small>Docente</small></span></div></td>
+                  <td><span class="related-cell">{{ departamentoNome(professor.departamento) }}</span><small class="cell-subline">{{ departamentoSigla(professor.departamento) }}</small></td>
+                  <td>{{ unidadeNomeForProfessor(professor) }}</td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table *ngIf="activeSection === 'cursos'">
+              <thead><tr><th>CURSO</th><th>SIGLA</th><th>CÓDIGO</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let curso of filteredCursos">
+                  <td><div class="primary-cell"><span class="table-icon icon-book"><svg viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v16H6.5A2.5 2.5 0 0 0 4 21V5.5Zm0 13A2.5 2.5 0 0 1 6.5 16H20" /></svg></span><span class="cell-text"><strong>{{ curso.nome }}</strong><small>Curso de graduação</small></span></div></td>
+                  <td><span class="code-chip">{{ curso.sigla }}</span></td>
+                  <td><span class="mono-text">{{ curso.codigo }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table *ngIf="activeSection === 'departamentos'">
+              <thead><tr><th>DEPARTAMENTO</th><th>SIGLA</th><th>UNIDADE ACADÊMICA</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let departamento of filteredDepartamentos">
+                  <td><div class="primary-cell"><span class="table-icon icon-building"><svg viewBox="0 0 24 24"><path d="M4 21h16M6 21V5l6-3 6 3v16M9 8h.01M15 8h.01M9 12h.01M15 12h.01M10 21v-5h4v5" /></svg></span><span class="cell-text"><strong>{{ departamento.nome }}</strong><small>Departamento acadêmico</small></span></div></td>
+                  <td><span class="code-chip">{{ departamento.sigla }}</span></td>
+                  <td><span class="related-cell">{{ unidadeNome(departamento.unidade_academica) }}</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table *ngIf="activeSection === 'unidades'">
+              <thead><tr><th>UNIDADE ACADÊMICA</th><th>SIGLA</th><th>DEPARTAMENTOS</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let unidade of filteredUnidades">
+                  <td><div class="primary-cell"><span class="table-icon icon-campus"><svg viewBox="0 0 24 24"><path d="M3 21h18M5 21V9l7-6 7 6v12M9 21v-6h6v6M9 10h.01M15 10h.01" /></svg></span><span class="cell-text"><strong>{{ unidade.nome }}</strong><small>Unidade de ensino</small></span></div></td>
+                  <td><span class="code-chip">{{ unidade.sigla }}</span></td>
+                  <td><span class="count-cell">{{ departmentCount(unidade.id) }} departamentos</span></td>
+                </tr>
+              </tbody>
+            </table>
+
+            <table *ngIf="activeSection === 'tccs'">
+              <thead><tr><th>TRABALHO</th><th>ALUNO(A)</th><th>ORIENTADOR(A)</th><th>SEMESTRE</th><th>STATUS</th><th>ARQUIVO</th></tr></thead>
+              <tbody>
+                <tr *ngFor="let tcc of filteredTccs">
+                  <td><div class="tcc-title"><strong>{{ tcc.titulo }}</strong><span>{{ tcc.tipo_display || tcc.tipo }}<span *ngIf="tcc.idioma_display"> · {{ tcc.idioma_display }}</span></span></div></td>
+                  <td>{{ alunoNome(tcc.aluno) }}</td>
+                  <td>{{ professorNome(tcc.orientador) }}</td>
+                  <td><span class="mono-text">{{ tcc.semestre_letivo_defesa || '—' }}</span></td>
+                  <td><span class="status-badge" [ngClass]="statusClass(tcc.status)"><span></span>{{ statusLabel(tcc) }}</span></td>
+                  <td>
+                    <a *ngIf="tcc.arquivo" class="file-link" [href]="fileUrl(tcc.arquivo)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir arquivo de ' + tcc.titulo">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6m-12 5h8m-8 4h5" /></svg>
+                      PDF
+                    </a>
+                    <span *ngIf="!tcc.arquivo" class="no-file">Sem arquivo</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="empty-state" *ngIf="resultCount === 0">
+            <div class="state-icon">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.8" /><path d="m16 16 5 5" /></svg>
+            </div>
+            <h3>{{ totalRecords === 0 ? 'Nenhum registro cadastrado' : 'Nenhum resultado encontrado' }}</h3>
+            <p>{{ totalRecords === 0 ? 'Ainda não há informações para exibir nesta categoria.' : 'Tente ajustar os termos da busca ou os filtros selecionados.' }}</p>
+            <button *ngIf="searchTerm || statusFilter !== 'all'" type="button" class="text-button" (click)="searchTerm = ''; statusFilter = 'all'">Limpar busca e filtros</button>
+          </div>
+        </ng-container>
+
+        <footer class="table-footer" *ngIf="!loading && !errorMessage && resultCount > 0">
+          <span>Exibindo <strong>{{ resultCount }}</strong> de <strong>{{ totalRecords }}</strong> registros</span>
+          <span class="footer-note"><span class="footer-dot"></span> Catálogo sincronizado com a API</span>
+        </footer>
+      </section>
+
+      <footer class="page-footer">
+        <span>Acervo Acadêmico <span class="footer-separator">·</span> Gestão de Trabalhos de Conclusão</span>
+        <span>Desenvolvido para a comunidade universitária</span>
+      </footer>
+    </section>
+  </main>
+</div>

@@ -76,3 +76,17 @@ O endpoint `/api/tccs/estatisticas/` retorna:
 Para visualização das informações acesse os endpoints, como o exemplo: [http://127.0.0.1:8000/api/](http://127.0.0.1:8000/api/).
 
 **Dica para o Frontend:** Lembre-se que para o upload de arquivos você não envia um JSON comum, mas sim um objeto `FormData`.
+
+## Frontend Angular
+
+A interface Angular fica na pasta `frontend/` e consome os endpoints desta API. Com o backend em execução, abra outro terminal:
+
+```bash
+cd frontend
+npm install
+npm start
+```
+
+A aplicação estará disponível em `http://localhost:4200`. O endereço padrão da API é `http://127.0.0.1:8000/api` e pode ser alterado em `frontend/src/environments/environment.ts`.
+
+O catálogo oferece busca por alunos, professores, cursos, departamentos, unidades acadêmicas e TCCs. Na listagem de TCCs também é possível filtrar por status e abrir o arquivo PDF cadastrado.
