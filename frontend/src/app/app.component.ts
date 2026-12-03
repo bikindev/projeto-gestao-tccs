@@ -10,10 +10,33 @@ import {
   Professor,
   SectionKey,
   Tcc,
+  TccStatistics,
   UnidadeAcademica,
   WorkspaceData,
 } from './models';
 import { environment } from '../environments/environment';
+
+interface DashboardGroup {
+  title: string;
+  description: string;
+  rows: { label: string; count: number; width: number; share: number }[];
+}
+
+interface DashboardStatusSegment {
+  label: string;
+  count: number;
+  percent: number;
+  color: string;
+  dasharray: string;
+  dashoffset: number;
+}
+
+interface SemesterPoint {
+  label: string;
+  count: number;
+  x: number;
+  y: number;
+}
 
 @Component({
   selector: 'app-root',
@@ -26,6 +49,7 @@ export class AppComponent implements OnInit {
   private readonly catalog = inject(CatalogService);
 
   readonly sections: { key: SectionKey; label: string; icon: string }[] = [
+    { key: 'dashboard', label: 'Dashboard', icon: 'chart' },
     { key: 'alunos', label: 'Alunos', icon: 'people' },
     { key: 'professores', label: 'Professores', icon: 'person' },
     { key: 'cursos', label: 'Cursos', icon: 'book' },
@@ -49,6 +73,9 @@ export class AppComponent implements OnInit {
   statusFilter = 'all';
   loading = true;
   errorMessage = '';
+  statisticsLoading = true;
+  statisticsError = '';
+  statistics: TccStatistics | null = null;
   showTccForm = false;
   readonly statusSelections: Record<number, string | undefined> = {};
   readonly statusUpdateErrors: Record<number, string> = {};
@@ -78,6 +105,19 @@ export class AppComponent implements OnInit {
         this.errorMessage =
           'Não foi possível carregar os dados. Confirme se a API Django está em execução e tente novamente.';
         this.loading = false;
+      },
+    });
+    this.statisticsLoading = true;
+    this.statisticsError = '';
+    this.catalog.loadTccStatistics().subscribe({
+      next: (statistics) => {
+        this.statistics = statistics;
+        this.statisticsLoading = false;
+      },
+      error: () => {
+        this.statisticsError =
+          'Não foi possível carregar as estatísticas. Tente atualizar os dados novamente.';
+        this.statisticsLoading = false;
       },
     });
   }
@@ -130,6 +170,7 @@ export class AppComponent implements OnInit {
 
   get sectionDescription(): string {
     const descriptions: Record<SectionKey, string> = {
+      dashboard: 'Acompanhe os indicadores e a distribuição dos trabalhos acadêmicos.',
       alunos: 'Consulte estudantes e seus cursos de graduação.',
       professores: 'Encontre docentes e seus departamentos.',
       cursos: 'Explore os cursos disponíveis no catálogo.',
@@ -142,6 +183,7 @@ export class AppComponent implements OnInit {
 
   get searchPlaceholder(): string {
     const placeholders: Record<SectionKey, string> = {
+      dashboard: 'Buscar no dashboard',
       alunos: 'Buscar por nome, matrícula ou curso',
       professores: 'Buscar por nome ou departamento',
       cursos: 'Buscar por nome, sigla ou código',
@@ -153,7 +195,13 @@ export class AppComponent implements OnInit {
   }
 
   get totalRecords(): number {
-    return this.data[this.activeSection].length;
+    return this.activeSection === 'dashboard'
+      ? this.statistics?.total_geral ?? 0
+      : this.data[this.activeSection].length;
+  }
+
+  recordCount(section: SectionKey): number {
+    return section === 'dashboard' ? 0 : this.data[section].length;
   }
 
   get filteredAlunos(): Aluno[] {
@@ -232,7 +280,99 @@ export class AppComponent implements OnInit {
         return this.filteredUnidades.length;
       case 'tccs':
         return this.filteredTccs.length;
+      case 'dashboard':
+        return 0;
     }
+  }
+
+  get approvedTccs(): number {
+    return this.countStatuses('aprov');
+  }
+
+  get activeTccs(): number {
+    return this.countStatuses('elabora', 'enviado');
+  }
+
+  get semesterCount(): number {
+    return Object.keys(this.statistics?.por_semestre ?? {}).length;
+  }
+
+  get dashboardStatusSegments(): DashboardStatusSegment[] {
+    const values = Object.entries(this.statistics?.por_status ?? {})
+      .map(([label, count]) => ({ label, count }))
+      .filter((item) => item.count > 0)
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'pt-BR'));
+    const total = values.reduce((sum, item) => sum + item.count, 0);
+    const circumference = 2 * Math.PI * 43;
+    const colors = ['#4f8064', '#d2ae62', '#8196ad', '#bd7869'];
+    let offset = 0;
+
+    return values.map((item, index) => {
+      const length = total ? (item.count / total) * circumference : 0;
+      const segment = {
+        ...item,
+        percent: total ? Math.round((item.count / total) * 100) : 0,
+        color: colors[index % colors.length],
+        dasharray: `${length} ${circumference - length}`,
+        dashoffset: -offset,
+      };
+      offset += length;
+      return segment;
+    });
+  }
+
+  get dashboardSemesterPoints(): SemesterPoint[] {
+    const values = Object.entries(this.statistics?.por_semestre ?? {})
+      .map(([label, count]) => ({ label, count }))
+      .sort((a, b) => a.label.localeCompare(b.label, 'pt-BR', { numeric: true }))
+      .slice(-8);
+    if (values.length === 0) {
+      return [];
+    }
+
+    const maximum = Math.max(...values.map((item) => item.count), 1);
+    const left = 34;
+    const right = 584;
+    const top = 20;
+    const bottom = 168;
+
+    return values.map((item, index) => ({
+      ...item,
+      x: values.length === 1 ? (left + right) / 2 : left + (index / (values.length - 1)) * (right - left),
+      y: bottom - (item.count / maximum) * (bottom - top),
+    }));
+  }
+
+  get dashboardSemesterPath(): string {
+    return this.dashboardSemesterPoints
+      .map((point, index) => `${index === 0 ? 'M' : 'L'} ${point.x} ${point.y}`)
+      .join(' ');
+  }
+
+  get dashboardSemesterArea(): string {
+    const points = this.dashboardSemesterPoints;
+    if (points.length === 0) {
+      return '';
+    }
+    return `${this.dashboardSemesterPath} L ${points[points.length - 1].x} 178 L ${points[0].x} 178 Z`;
+  }
+
+  get dashboardGroups(): DashboardGroup[] {
+    if (!this.statistics) {
+      return [];
+    }
+
+    return [
+      this.createDashboardGroup('Trabalhos por status', 'Situação atual dos TCCs', this.statistics.por_status),
+      this.createDashboardGroup('Trabalhos por tipo', 'Distribuição por modalidade', this.statistics.por_tipo),
+      this.createDashboardGroup('Trabalhos por idioma', 'Idioma registrado nos trabalhos', this.statistics.por_idioma),
+      this.createDashboardGroup('Defesas por semestre', 'Semestre letivo informado para defesa', this.statistics.por_semestre),
+      this.createDashboardGroup('Por curso', 'Cursos com trabalhos cadastrados', this.statistics.por_curso),
+      this.createDashboardGroup('Por orientador', 'Docentes que orientam trabalhos', this.statistics.por_orientador),
+      this.createDashboardGroup('Por coorientador', 'Docentes que coorientam trabalhos', this.statistics.por_coorientador),
+      this.createDashboardGroup('Por departamento', 'Departamentos vinculados aos orientadores', this.statistics.por_departamento),
+      this.createDashboardGroup('Por unidade acadêmica', 'Unidades vinculadas aos trabalhos', this.statistics.por_unidade_academica),
+    ];
   }
 
   cursoNome(id: number): string {
@@ -312,5 +452,41 @@ export class AppComponent implements OnInit {
       .replace(/[\u0300-\u036f]/g, '')
       .toLocaleLowerCase('pt-BR')
       .trim();
+  }
+
+  private countStatuses(...terms: string[]): number {
+    return Object.entries(this.statistics?.por_status ?? {}).reduce(
+      (total, [status, count]) =>
+        terms.some((term) => this.normalize(status).includes(term)) ? total + count : total,
+      0,
+    );
+  }
+
+  private createDashboardGroup(
+    title: string,
+    description: string,
+    values: Record<string, number>,
+  ): DashboardGroup {
+    const allRows = Object.entries(values)
+      .map(([label, count]) => ({
+        label: !label.trim() || label.toLocaleLowerCase('pt-BR') === 'none'
+          ? 'Não informado'
+          : label.trim(),
+        count,
+        share: this.statistics?.total_geral
+          ? Math.round((count / this.statistics.total_geral) * 100)
+          : 0,
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label, 'pt-BR'));
+    const maximum = Math.max(...allRows.map((row) => row.count), 0);
+
+    return {
+      title,
+      description,
+      rows: allRows.map((row) => ({
+        ...row,
+        width: maximum ? Math.max((row.count / maximum) * 100, 2) : 0,
+      })),
+    };
   }
 }

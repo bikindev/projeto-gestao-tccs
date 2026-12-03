@@ -8,6 +8,7 @@ import {
   Departamento,
   Professor,
   Tcc,
+  TccStatistics,
   UnidadeAcademica,
   WorkspaceData,
 } from './models';
@@ -26,6 +27,10 @@ export class CatalogService {
       unidades: this.http.get<UnidadeAcademica[]>(`${this.apiUrl}/unidades-academicas/`),
       tccs: this.http.get<Tcc[]>(`${this.apiUrl}/tccs/`),
     });
+  }
+
+  loadTccStatistics(): Observable<TccStatistics> {
+    return this.http.get<TccStatistics>(`${this.apiUrl}/tccs/estatisticas/`);
   }
 
   createTcc(formData: FormData): Observable<Tcc> {
