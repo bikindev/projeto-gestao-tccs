@@ -41,6 +41,7 @@ export class AppComponent implements OnInit {
     { value: '2', label: 'Aprovado' },
     { value: '3', label: 'Reprovado' },
   ];
+  readonly editableStatuses = this.statuses.filter((status) => status.value !== 'all');
 
   readonly apiOrigin = environment.apiOrigin;
   activeSection: SectionKey = 'alunos';
@@ -49,6 +50,9 @@ export class AppComponent implements OnInit {
   loading = true;
   errorMessage = '';
   showTccForm = false;
+  readonly statusSelections: Record<number, string | undefined> = {};
+  readonly statusUpdateErrors: Record<number, string> = {};
+  readonly savingStatusIds = new Set<number>();
   data: WorkspaceData = {
     alunos: [],
     professores: [],
@@ -89,6 +93,35 @@ export class AppComponent implements OnInit {
     this.showTccForm = false;
     this.activeSection = 'tccs';
     this.reload();
+  }
+
+  changeTccStatus(tcc: Tcc, status: string): void {
+    if (
+      status === tcc.status ||
+      this.savingStatusIds.has(tcc.id) ||
+      !this.editableStatuses.some((option) => option.value === status)
+    ) {
+      return;
+    }
+
+    this.statusSelections[tcc.id] = status;
+    delete this.statusUpdateErrors[tcc.id];
+    this.savingStatusIds.add(tcc.id);
+
+    this.catalog.updateTccStatus(tcc.id, status).subscribe({
+      next: (updatedTcc) => {
+        tcc.status = updatedTcc.status;
+        tcc.status_display = updatedTcc.status_display;
+        delete this.statusSelections[tcc.id];
+        this.savingStatusIds.delete(tcc.id);
+      },
+      error: () => {
+        delete this.statusSelections[tcc.id];
+        this.statusUpdateErrors[tcc.id] =
+          'Não foi possível salvar o novo status. O valor anterior foi mantido.';
+        this.savingStatusIds.delete(tcc.id);
+      },
+    });
   }
 
   get sectionLabel(): string {

@@ -64,3 +64,28 @@ class TCCRegistrationTests(APITestCase):
                 tcc = TCC.objects.get(pk=response.data["id"])
                 self.assertEqual(tcc.status, "0")
                 self.assertTrue(Path(tcc.arquivo.path).is_file())
+
+    def test_update_tcc_status(self):
+        tcc = TCC.objects.create(
+            titulo="Sistema de gestão acadêmica",
+            resumo="Resumo do trabalho.",
+            palavras_chave="gestão; sistemas",
+            tipo="MONOGRAFIA",
+            idioma="PT",
+            aluno=self.aluno,
+            orientador=self.professores[0],
+            presidente=self.professores[1],
+            primeiro_membro=self.professores[2],
+            segundo_membro=self.professores[3],
+        )
+
+        response = self.client.patch(
+            reverse("tcc-detail", kwargs={"pk": tcc.pk}),
+            {"status": "2"},
+            format="json",
+        )
+
+        self.assertEqual(response.status_code, 200, response.data)
+        tcc.refresh_from_db()
+        self.assertEqual(tcc.status, "2")
+        self.assertEqual(response.data["status_display"], "Aprovado")

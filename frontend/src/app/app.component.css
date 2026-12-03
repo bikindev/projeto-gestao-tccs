@@ -781,6 +781,52 @@ tbody tr:hover {
   background: #f8ebea;
 }
 
+.status-cell-control {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.status-select {
+  max-width: 105px;
+  height: 27px;
+  padding: 0 5px;
+  border: 1px solid #e3e8e2;
+  border-radius: 5px;
+  color: #57665a;
+  background: #fff;
+  font: inherit;
+  font-size: 9px;
+  cursor: pointer;
+}
+
+.status-select:focus {
+  border-color: #9eb7a2;
+  outline: 2px solid rgba(93, 132, 103, .14);
+}
+
+.status-select:disabled {
+  opacity: .65;
+  cursor: wait;
+}
+
+.status-saving,
+.status-error {
+  display: block;
+  max-width: 190px;
+  margin-top: 5px;
+  font-size: 9px;
+  white-space: normal;
+}
+
+.status-saving {
+  color: #7e8880;
+}
+
+.status-error {
+  color: #a34840;
+}
+
 .file-link {
   display: inline-flex;
   align-items: center;

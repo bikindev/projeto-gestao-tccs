@@ -31,4 +31,8 @@ export class CatalogService {
   createTcc(formData: FormData): Observable<Tcc> {
     return this.http.post<Tcc>(`${this.apiUrl}/tccs/`, formData);
   }
+
+  updateTccStatus(id: number, status: string): Observable<Tcc> {
+    return this.http.patch<Tcc>(`${this.apiUrl}/tccs/${id}/`, { status });
+  }
 }

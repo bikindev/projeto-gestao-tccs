@@ -229,7 +229,29 @@
                   <td>{{ alunoNome(tcc.aluno) }}</td>
                   <td>{{ professorNome(tcc.orientador) }}</td>
                   <td><span class="mono-text">{{ tcc.semestre_letivo_defesa || '—' }}</span></td>
-                  <td><span class="status-badge" [ngClass]="statusClass(tcc.status)"><span></span>{{ statusLabel(tcc) }}</span></td>
+                  <td>
+                    <div class="status-cell-control">
+                      <span class="status-badge" [ngClass]="statusClass(tcc.status)"><span></span>{{ statusLabel(tcc) }}</span>
+                      <select
+                        class="status-select"
+                        [name]="'status-' + tcc.id"
+                        [ngModel]="statusSelections[tcc.id] ?? tcc.status"
+                        [disabled]="savingStatusIds.has(tcc.id)"
+                        [attr.aria-label]="'Alterar status de ' + tcc.titulo"
+                        (ngModelChange)="changeTccStatus(tcc, $event)"
+                      >
+                        <option *ngFor="let status of editableStatuses" [value]="status.value">
+                          {{ status.label }}
+                        </option>
+                      </select>
+                    </div>
+                    <small class="status-saving" *ngIf="savingStatusIds.has(tcc.id)" aria-live="polite">
+                      Salvando...
+                    </small>
+                    <small class="status-error" *ngIf="statusUpdateErrors[tcc.id]" role="alert">
+                      {{ statusUpdateErrors[tcc.id] }}
+                    </small>
+                  </td>
                   <td>
                     <a *ngIf="tcc.arquivo" class="file-link" [href]="fileUrl(tcc.arquivo)" target="_blank" rel="noopener noreferrer" [attr.aria-label]="'Abrir arquivo de ' + tcc.titulo">
                       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8l-6-6Zm0 0v6h6m-12 5h8m-8 4h5" /></svg>
